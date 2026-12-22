@@ -209,6 +209,20 @@ final class Kernel {
             android.content.SharedPreferences prefs = c.getSharedPreferences(PhoneDisplay.PREFS, Context.MODE_PRIVATE);
             int quality = prefs.getInt(PhoneDisplay.SCALE, ("samsung".equalsIgnoreCase(android.os.Build.MANUFACTURER) && "SM-A055M".equalsIgnoreCase(android.os.Build.MODEL)) ? 2 : 3);
             int points = prefs.getInt(PhoneDisplay.WIDTH, ("samsung".equalsIgnoreCase(android.os.Build.MANUFACTURER) && "SM-A055M".equalsIgnoreCase(android.os.Build.MODEL)) ? 320 : 390);
+            // ASSIS: record actual host memory pressure before starting the guest.
+            if ("samsung".equalsIgnoreCase(android.os.Build.MANUFACTURER)
+                    && "SM-A055M".equalsIgnoreCase(android.os.Build.MODEL)) {
+                android.app.ActivityManager am = c.getSystemService(android.app.ActivityManager.class);
+                if (am != null) {
+                    android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
+                    am.getMemoryInfo(mi);
+                    Log.i(TAG, "ASSIS boot memory: availableMiB=" + (mi.availMem / 1048576L)
+                            + ", totalMiB=" + (mi.totalMem / 1048576L)
+                            + ", thresholdMiB=" + (mi.threshold / 1048576L)
+                            + ", lowMemory=" + mi.lowMemory);
+                    if (mi.lowMemory) Log.w(TAG, "ASSIS: Android reports low memory before guest boot");
+                }
+            }
             try {
                 display = Device.phoneDisplay(c, points, quality).effective(extra);
                 // Drawn on the CPU, every pixel is the processor's to draw and the link's to
