@@ -832,6 +832,16 @@ final class Gpu {
         // Keep 60 Hz on small-floor GPUs (e.g. 2-core Mali-G57) so high-refresh panels do not saturate them.
         float allowed = allowedRate(c, device, a.small);
         int limit = RefreshMode.current(c).hz;
+        // ASSIS: at boot, respect Android's thermal status on the Galaxy A05.
+        // This only lowers the guest refresh; it never changes CPU/GPU clocks.
+        if (device == Device.PHONE && "samsung".equalsIgnoreCase(android.os.Build.MANUFACTURER)
+                && "SM-A055M".equalsIgnoreCase(android.os.Build.MODEL)
+                && android.os.Build.VERSION.SDK_INT >= 29) {
+            android.os.PowerManager pm = c.getSystemService(android.os.PowerManager.class);
+            if (pm != null && pm.getCurrentThermalStatus() >= android.os.PowerManager.THERMAL_STATUS_SEVERE) {
+                limit = limit > 0 ? Math.min(limit, 30) : 30;
+            }
+        }
         if (limit > 0 && allowed > limit) allowed = limit;
         if (allowed >= 10) Collections.addAll(o, "--refresh", String.valueOf(Math.round(allowed)));
         return o;
