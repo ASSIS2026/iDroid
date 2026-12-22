@@ -1544,8 +1544,8 @@ public final class SettingsActivity extends Activity {
         LinearLayout g;
         if (Device.current(this) == Device.PHONE) {
             android.content.SharedPreferences prefs = getSharedPreferences(PhoneDisplay.PREFS, MODE_PRIVATE);
-            PhoneDisplay display = Device.phoneDisplay(this, prefs.getInt(PhoneDisplay.WIDTH, 390),
-                    prefs.getInt(PhoneDisplay.SCALE, 3));
+            PhoneDisplay display = Device.phoneDisplay(this, prefs.getInt(PhoneDisplay.WIDTH, ("samsung".equalsIgnoreCase(android.os.Build.MANUFACTURER) && "SM-A055M".equalsIgnoreCase(android.os.Build.MODEL)) ? 320 : 390),
+                    prefs.getInt(PhoneDisplay.SCALE, ("samsung".equalsIgnoreCase(android.os.Build.MANUFACTURER) && "SM-A055M".equalsIgnoreCase(android.os.Build.MODEL)) ? 2 : 3));
             phoneDisplay = display;
             LinearLayout screen = group(getString(R.string.phone_display));
             phoneZoomDetail = row(screen, getString(R.string.phone_zoom), pointsLabel(display.requestedWidth, display),
